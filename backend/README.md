@@ -1,36 +1,38 @@
 # Zentra API
 
-FastAPI service for job intake, adaptive plan creation, study tracking, and dashboard data.
-Uses a local SQLite database (`zentra.db`) for development.
+FastAPI service with SQLAlchemy on **Supabase Postgres** (SQLite still works locally), JWT auth, BYOK LLM agents (OpenAI default), and ElevenLabs mock-interview voice.
 
-## Run locally
+## Run
 
 ```bash
 cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+cp .env.example .env   # set DATABASE_URL to your Supabase URI
 .venv/bin/uvicorn app.main:app --reload
 ```
 
-API docs: `http://localhost:8000/docs`
+## Database
 
-## Auth and persistence
+Set `DATABASE_URL` to your Supabase connection string. SQLAlchemy talks to Postgres; the FastAPI app is unchanged. Tables are created on startup.
 
-Local auth uses email/password with JWT bearer tokens. Accounts and all app data
-persist in SQLite (`DATABASE_URL`, default `sqlite:///./zentra.db`).
+## Agent service
+
+`app/services/agent.py` orchestrates:
+
+1. **Planning** from a job description (`build_plan_nodes`)
+2. **Lesson creation** (`generate_lesson`)
+3. **Live coding** problem + review (`generate_coding_problem`, `review_coding_submission`)
+4. **Mock interviews** (`generate_mock_interview` + ElevenLabs TTS)
+
+LLM calls go through `app/services/llm.py`. Default provider is OpenAI (`https://api.openai.com/v1`). Users can switch to Ollama Cloud, OpenRouter, or any custom OpenAI-compatible `/v1` endpoint in Settings.
+
+## Settings
 
 ```
-POST /auth/signup
-POST /auth/signin
-GET  /auth/me
+GET/PUT /settings
 ```
 
-## API flow
-
-1. Sign up or sign in to receive an access token.
-2. `POST /jobs/analyze` stores the intake and returns extracted skills.
-3. `POST /plan/create` creates an adaptive plan from that profile.
-4. `POST /lesson/start` and `POST /lesson/complete` record activity and XP.
-5. `GET /dashboard` returns the aggregate consumed by the client dashboard.
+Stores encrypted LLM + ElevenLabs keys per user in the database.
 
 Run tests with `.venv/bin/pytest -q`.

@@ -2,11 +2,26 @@ import { useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { api } from '../lib/api'
 
-export function IntakeModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+const DEFAULT_DESCRIPTION =
+  'Paste the job description. If an LLM key is configured in Settings, the agent builds the plan. Otherwise a deterministic fallback plan is used.'
+
+export function IntakeModal({
+  onClose,
+  onSaved,
+  title = 'Set your interview target',
+  description = DEFAULT_DESCRIPTION,
+  submitLabel = 'Analyze & create plan',
+}: {
+  onClose: () => void
+  onSaved: () => void
+  title?: string
+  description?: string
+  submitLabel?: string
+}) {
   const [company, setCompany] = useState('')
   const [role, setRole] = useState('')
   const [date, setDate] = useState('')
-  const [description, setDescription] = useState('')
+  const [jobDescription, setJobDescription] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -19,7 +34,7 @@ export function IntakeModal({ onClose, onSaved }: { onClose: () => void; onSaved
         company,
         role,
         interview_date: date,
-        job_description: description,
+        job_description: jobDescription,
       })
       await api.createPlan(profile.id)
       onSaved()
@@ -37,8 +52,8 @@ export function IntakeModal({ onClose, onSaved }: { onClose: () => void; onSaved
         <button className="icon-btn close" type="button" onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
-        <h2>Set your interview target</h2>
-        <p>We will extract skills and build a plan from the job description.</p>
+        <h2>{title}</h2>
+        <p>{description}</p>
         {error && <p className="form-error">{error}</p>}
         <div className="field-row">
           <label>
@@ -57,15 +72,15 @@ export function IntakeModal({ onClose, onSaved }: { onClose: () => void; onSaved
         <label>
           Job description
           <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            value={jobDescription}
+            onChange={(e) => setJobDescription(e.target.value)}
             minLength={20}
             required
             placeholder="Paste the full job description…"
           />
         </label>
         <button className="btn btn-primary btn-full" type="submit" disabled={submitting}>
-          {submitting ? 'Building plan…' : 'Analyze & create plan'}
+          {submitting ? 'Building plan…' : submitLabel}
         </button>
       </form>
     </div>

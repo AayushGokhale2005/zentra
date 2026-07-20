@@ -8,6 +8,7 @@ interface AuthContextValue {
   loading: boolean
   signIn: (email: string, password: string) => Promise<void>
   signUp: (name: string, email: string, password: string) => Promise<void>
+  signInWithSupabase: (accessToken: string) => Promise<void>
   signOut: () => void
 }
 
@@ -42,13 +43,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(result.user)
   }
 
+  async function signInWithSupabase(accessToken: string) {
+    const result = await api.signinWithSupabase(accessToken)
+    setToken(result.access_token)
+    setUser(result.user)
+  }
+
   function signOut() {
     clearToken()
     setUser(null)
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signUp, signInWithSupabase, signOut }}>
       {children}
     </AuthContext.Provider>
   )

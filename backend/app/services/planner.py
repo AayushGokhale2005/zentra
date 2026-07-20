@@ -12,7 +12,12 @@ CURRICULUM = [
 ]
 
 
-def plan_for(profile: JobProfile, daily_minutes: int) -> tuple[str, int, list[dict[str, object]]]:
+def plan_for(
+    profile: JobProfile,
+    daily_minutes: int,
+    *,
+    focus_topics: list[str] | None = None,
+) -> tuple[str, int, list[dict[str, object]]]:
     days = max(0, (profile.interview_date - date.today()).days)
     if days <= 1:
         strategy, readiness, chosen = "blitz", 58, CURRICULUM[:3]
@@ -20,9 +25,31 @@ def plan_for(profile: JobProfile, daily_minutes: int) -> tuple[str, int, list[di
         strategy, readiness, chosen = "focused", 67, CURRICULUM[:5]
     else:
         strategy, readiness, chosen = "curriculum", 72, CURRICULUM
+
+    # Prefer resume-coach focus topics when present, then fill with curriculum.
+    selected: list[tuple[str, str]] = []
+    for topic in focus_topics or []:
+        clean = topic.strip()[:120]
+        if not clean:
+            continue
+        selected.append((clean, f"Close the resume gap on {clean} for {profile.role}."))
+        if len(selected) >= 4:
+            break
+    for topic, objective in chosen:
+        if len(selected) >= (3 if strategy == "blitz" else 6 if strategy == "focused" else 8):
+            break
+        if any(topic.lower() == existing[0].lower() for existing in selected):
+            continue
+        selected.append((topic, objective))
+
     nodes = [
-        {"topic": topic, "objective": objective, "position": index, "estimated_minutes": daily_minutes,
-         "status": "active" if index == 0 else "locked"}
-        for index, (topic, objective) in enumerate(chosen)
+        {
+            "topic": topic,
+            "objective": objective,
+            "position": index,
+            "estimated_minutes": daily_minutes,
+            "status": "active" if index == 0 else "locked",
+        }
+        for index, (topic, objective) in enumerate(selected)
     ]
     return strategy, readiness, nodes

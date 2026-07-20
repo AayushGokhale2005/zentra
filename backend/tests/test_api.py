@@ -93,6 +93,71 @@ def test_plan_cannot_access_another_users_profile(client):
     assert denied.status_code == 404
 
 
+def test_workspace_list_and_activate(client, auth_headers):
+    first = client.post(
+        "/jobs/analyze",
+        headers=auth_headers,
+        json={
+            "company": "Alpha",
+            "role": "Backend",
+            "interview_date": str(date.today() + timedelta(days=10)),
+            "job_description": "Build APIs with Python, SQL, Docker and algorithms for distributed systems.",
+        },
+    )
+    second = client.post(
+        "/jobs/analyze",
+        headers=auth_headers,
+        json={
+            "company": "Beta",
+            "role": "Frontend",
+            "interview_date": str(date.today() + timedelta(days=20)),
+            "job_description": "Ship React interfaces with TypeScript, accessibility, and strong product sense.",
+        },
+    )
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+    listed = client.get("/jobs", headers=auth_headers)
+    assert listed.status_code == 200
+    body = listed.json()
+    assert len(body["workspaces"]) == 2
+    assert body["active_id"] == second.json()["id"]
+
+    activated = client.post(f"/jobs/{first.json()['id']}/activate", headers=auth_headers)
+    assert activated.status_code == 200
+    assert activated.json()["is_active"] is True
+
+    dash = client.get("/dashboard", headers=auth_headers)
+    assert dash.status_code == 200
+    assert dash.json()["company"] == "Alpha"
+    assert dash.json()["job_profile_id"] == first.json()["id"]
+    assert dash.json()["workspace_count"] == 2
+
+
 def test_dashboard_requires_auth(client):
     response = client.get("/dashboard")
     assert response.status_code == 401
+
+
+def test_settings_save_and_mask_keys(client, auth_headers):
+    saved = client.put(
+        "/settings",
+        headers=auth_headers,
+        json={
+            "llm_base_url": "https://api.openai.com/v1",
+            "llm_model": "gpt-4o-mini",
+            "llm_api_key": "sk-test-secret-key-123456",
+            "elevenlabs_api_key": "el-test-secret-key-123456",
+            "elevenlabs_voice_id": "JBFqnCBsd6RMkjVDRZzb",
+        },
+    )
+    assert saved.status_code == 200
+    body = saved.json()
+    assert body["llm_api_key_set"] is True
+    assert body["elevenlabs_api_key_set"] is True
+    assert "sk-t" in body["llm_api_key_masked"]
+    assert body["llm_api_key_masked"] != "sk-test-secret-key-123456"
+
+    cleared = client.put("/settings", headers=auth_headers, json={"clear_llm_api_key": True})
+    assert cleared.status_code == 200
+    assert cleared.json()["llm_api_key_set"] is False

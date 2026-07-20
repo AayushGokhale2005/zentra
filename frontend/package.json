@@ -9,16 +9,30 @@
     "lint": "tsc -b --pretty false"
   },
   "dependencies": {
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.12.4",
+    "@codemirror/state": "^6.7.1",
+    "@codemirror/view": "^6.43.6",
+    "@lezer/highlight": "^1.2.3",
+    "@supabase/supabase-js": "^2.110.7",
+    "@uiw/react-codemirror": "^4.25.11",
     "@vitejs/plugin-react": "latest",
+    "highlight.js": "^11.11.1",
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "latest",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1",
+    "three": "^0.185.1",
     "typescript": "latest",
     "vite": "latest"
   },
   "devDependencies": {
+    "@types/highlight.js": "^9.12.4",
     "@types/react": "latest",
-    "@types/react-dom": "latest"
+    "@types/react-dom": "latest",
+    "@types/three": "^0.185.1"
   }
 }

@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     environment: str = "development"
     jwt_secret: str = "zentra-local-dev-secret-change-me"
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

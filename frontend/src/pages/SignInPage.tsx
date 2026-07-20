@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 
 export function SignInPage() {
   const { user, signIn } = useAuth()
@@ -59,6 +60,8 @@ export function SignInPage() {
         <button className="btn btn-primary btn-full" type="submit" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
+        <div className="auth-divider"><span>or</span></div>
+        <GoogleSignInButton />
         <p className="auth-footer">
           No account? <Link to="/signup">Create one</Link>
         </p>
